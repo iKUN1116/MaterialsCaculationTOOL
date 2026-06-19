@@ -1,0 +1,7 @@
+pymatgen
+ase
+numpy
+scipy
+matplotlib
+click
+pyvoro2

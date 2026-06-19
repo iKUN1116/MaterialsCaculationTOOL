@@ -1,0 +1,209 @@
+# Configuration file
+[581952]
+function = Run
+include = 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18
+
+[1]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 0 0 1
+min_slab_size = 20
+min_vacuum_size = 18
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 5
+output = Surface/001/POSCAR
+
+[2]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 0 1 1
+min_slab_size = 20
+min_vacuum_size = 18
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 5
+output = Surface/011/POSCAR
+
+[3]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 1 1 1
+min_slab_size = 20
+min_vacuum_size = 18
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 5
+output = Surface/111/POSCAR
+
+[4]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 1 1 2
+min_slab_size = 20
+min_vacuum_size = 18
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 5
+output = Surface/112/POSCAR
+
+[5]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 1 2 3
+min_slab_size = 20
+min_vacuum_size = 18
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 5
+output = Surface/123/POSCAR
+
+[6]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 0 1 1
+min_slab_size = 20
+min_vacuum_size = 0
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 0
+output = SFE/110_111/POSCAR
+
+[7]
+function = SE/StackingFault
+have_vacuum = False
+input_structure = SFE/110_111/POSCAR
+output = SFE/110_111/move
+select_by_layer = True
+num_slip_steps = 40
+slip_direction = -1 -1 0
+normal_direction = z
+frac_coord = True
+tolerance = 0.01
+slip_interface = 0
+slip_region = 5 6
+selective_group = 1 - 500
+selective_group_dynamics = F F T
+unselective_group_dynamics = F F T
+
+[8]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 1 1 2
+min_slab_size = 20
+min_vacuum_size = 0
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 0
+output = SFE/112_111/POSCAR
+
+[9]
+function = SE/CutCell
+input_structure = SFE/112_111/POSCAR
+normal_direction = y
+cut_lattice_fraction = 0.5
+cut_atom_fraction = 0.49
+save_left = True
+output = SFE/112_111/POSCAR
+
+[10]
+function = SE/StackingFault
+have_vacuum = False
+input_structure = SFE/112_111/POSCAR
+output = SFE/112_111/move
+select_by_layer = True
+num_slip_steps = 25
+slip_direction = 0 -1 0
+normal_direction = z
+frac_coord = True
+tolerance = 0.01
+slip_interface = 0
+slip_region = 5 6
+selective_group = 1 - 500
+selective_group_dynamics = F F T
+unselective_group_dynamics = F F T
+
+[11]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 1 2 3
+min_slab_size = 20
+min_vacuum_size = 0
+lll_reduce = True
+primitive = False
+get_orthogonal_c = False
+max_normal_search = 10
+max_plane_search = 0
+output = SFE/123_111/POSCAR
+
+[12]
+function = SE/StackingFault
+have_vacuum = False
+input_structure = SFE/123_111/POSCAR
+output = SFE/123_111/move
+select_by_layer = True
+num_slip_steps = 25
+slip_direction = -1 0 0
+normal_direction = z
+frac_coord = True
+tolerance = 0.01
+slip_interface = 0
+slip_region = 5 6
+selective_group = 1 - 500
+selective_group_dynamics = F F T
+unselective_group_dynamics = F F T
+
+[13]
+function = SE/SuperCell
+input_structure = POSCAR
+scaling_matrix = 4 4 4
+output = Perturbation/POSCAR
+
+[14]
+function = SE/CrystalPerturber
+input_structure = Perturbation/POSCAR
+output = Perturbation
+out_num_structures = 100
+coord_perturb = 0.02
+angle_perturb = 0.02
+lattice_length_perturb = 0.02
+
+[15]
+function = SE/SuperCell
+input_structure = POSCAR
+scaling_matrix = 4 4 4
+output = Elasticity/POSCAR
+
+[16]
+function = SE/Elasticity
+input_structure = Elasticity/POSCAR
+output = Elasticity
+scales = -0.035 0.035
+num_steps = 25
+
+[17]
+function = SE/SuperCell
+input_structure = POSCAR
+scaling_matrix = 4 4 4
+output = EOS/POSCAR
+
+[18]
+function = SE/Eos
+input_structure = EOS/POSCAR
+output = EOS
+scales = 0.95 1.05
+scales_steps = 25

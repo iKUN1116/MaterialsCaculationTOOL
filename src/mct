@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+# Developer: Qiankun Tan
+# Affiliation: Institute of Metal Research, Chinese Academy of Sciences
+# Contact: qiankun_tan@outlook.com
+# Support AI: DeepSeek V4 Pro
+
+import sys
+from pathlib import Path
+
+_PROJECT_ROOT = Path(__file__).resolve().parent
+if str(_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(_PROJECT_ROOT))
+
+import click
+import logging
+from tool_menu import ToolMenu
+
+# Configure basic logging
+logging.basicConfig(
+    format="[%(levelname)s] %(message)s",
+    level=logging.INFO
+)
+
+logger = logging.getLogger(__name__)
+
+
+@click.group(invoke_without_command=True)
+@click.pass_context
+def main(ctx):
+    """MaterialsCalculationTool - Command Line Interface"""
+    if ctx.invoked_subcommand is None:
+        try:
+            ToolMenu().cmdloop()
+        except KeyboardInterrupt:
+            click.echo("\nProgram interrupted by user.")
+        except Exception as e:
+            logger.error("Program execution error: %s", e)
+            sys.exit(1)
+
+
+@main.command()
+@click.argument("sections", required=False, nargs=-1)
+def run(sections):
+    """
+    Please "mct run --help" to know all informations.
+
+    Usage:
+      - Execute Run sections
+      - Execute all sections: mct run all
+      - Execute specific sections: mct run 666 777 888
+    """
+    try:
+        tool = ToolMenu()
+
+        if not sections or "all" in sections:
+            logger.info("Executing all sections...")
+            tool.onecmd("a")
+        else:
+            for section in sections:
+                logger.info("Executing section: %s", section)
+                tool.execute_special_section(section)
+
+    except Exception as e:
+        logger.error("Execution failed: %s", e)
+        sys.exit(1)
+
+
+@main.command()
+@click.argument("assignment", required=True)
+def assign(assignment):
+    """
+    Please "mct assign --help" to know all informations.
+
+    Usage:
+      - Execute a specific option with parameters separated by '|'
+      - Execute with parameters: mct assign "101|param1|param2" 
+      - Execute without parameters: mct assign "101"
+    """
+    try:
+        parts = assignment.split("|")
+        if not parts or not parts[0].strip():
+            logger.error("Invalid assignment format.")
+            sys.exit(1)
+
+        option = parts[0].strip()
+        args = [p.strip() for p in parts[1:]]
+
+        tool = ToolMenu()
+        if option not in tool.option_map:
+            logger.error("Unknown option: %s", option)
+            sys.exit(1)
+
+        tool.run_assign(option, args)
+        logger.info("Assignment executed successfully.")
+
+    except Exception as e:
+        logger.error("Execution failed: %s", e)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

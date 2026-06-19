@@ -1,0 +1,63 @@
+# ============================================================
+# Error Handling Demo — MCT Core
+# ============================================================
+# This input.in demonstrates the improved error reporting:
+#   1. Full traceback with section/params context
+#   2. Batch resilience — failure in one section doesn't stop others
+#   3. BATCH EXECUTION SUMMARY at the end
+# ============================================================
+# Requires: test/error_demo/POSCAR (valid Mg slab)
+# Run with: cd test/error_demo && mct run
+# ============================================================
+
+[Run]
+function = Run
+include = 1 2 3 4 5
+
+# ----------------------------------------------------------
+# Section 1 — ✅ Should PASS (valid input, simple operation)
+# ----------------------------------------------------------
+[1]
+function = BF/ComputeAreaVolume
+input_structure = POSCAR
+output = 1_area_volume.dat
+
+# ----------------------------------------------------------
+# Section 2 — ❌ Non-existent input file
+# ----------------------------------------------------------
+[2]
+function = SE/Surface
+input_structure = DOES_NOT_EXIST.vasp
+miller_index = 1 1 1
+min_slab_size = 12
+min_vacuum_size = 15
+output = 2_slab.vasp
+
+# ----------------------------------------------------------
+# Section 3 — ✅ Should PASS (demonstrates batch continues after error)
+# ----------------------------------------------------------
+[3]
+function = SE/SuperCell
+input_structure = POSCAR
+scaling_matrix = 1 1 1
+output = 3_sc.vasp
+
+# ----------------------------------------------------------
+# Section 4 — ❌ Invalid miller_index value
+# ----------------------------------------------------------
+[4]
+function = SE/Surface
+input_structure = POSCAR
+miller_index = 9 9 9 9 9
+min_slab_size = 12
+min_vacuum_size = 15
+output = 4_slab.vasp
+
+# ----------------------------------------------------------
+# Section 5 — ✅ Should PASS (demonstrates batch continues)
+# ----------------------------------------------------------
+[5]
+function = BF/DetectOverlap
+input_structure = POSCAR
+tol = 0.5
+output = 5_overlap.dat

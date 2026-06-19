@@ -1,0 +1,33 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Backup files
+*.bak_*
+
+# Claude Code local config
+.claude/
+
+# Build artifacts
+bin/
+build/
+dist/
+*.egg-info/
+
+# PyInstaller
+*.spec
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Generated output files
+overlap_results.dat
+plane_search_results.txt
+
+# OS
+.DS_Store
+Thumbs.db
