@@ -5,15 +5,13 @@
 
 import os
 import re
-import shutil
-import subprocess
 import logging
 from pathlib import Path
 from typing import Dict, Any
 
 import sys
 sys.path.append(str(Path(__file__).parent.parent))
-from utils import basic_tools, composite_tools, math_tools, output_utils
+from utils import basic_tools, composite_tools, output_utils
 
 # ----------------------------------------
 # Logger
@@ -28,15 +26,15 @@ DEFAULT_PARAMS = {
     "input_structure": "OUTCAR",
     "shifted_energy": 0.0,
     "get_viri": "True",
-    "step":"0",
+    "step": 0,
     "output": "NEP-dataset.xyz"
 }
 
 # ----------------------------------------
 # Helper functions
 # ----------------------------------------
-def extract_lines_with_pattern(pattern: str, text: str):
-    return [i for i, line in enumerate(text.splitlines(), 1) if re.search(pattern, line)]
+def extract_lines_with_pattern(pattern: str, lines: list):
+    return [i for i, line in enumerate(lines, 1) if re.search(pattern, line)]
 
 def parse_lattice(temp_text: str) -> str:
     """Extract direct lattice vectors"""
@@ -82,9 +80,13 @@ def parse_ion_symbols(lines: list) -> list:
     return symbols
 
 def parse_ion_numbers(lines: list) -> list:
+    # Take the LAST "ions per type" — corresponds to the final (converged) ionic step
+    last_match = None
     for line in lines:
         if "ions per type" in line:
-            return list(map(int, line.split("=")[1].split()))
+            last_match = line
+    if last_match:
+        return list(map(int, last_match.split("=")[1].split()))
     return []
 
 def parse_total_atoms(lines: list) -> int:
@@ -99,17 +101,17 @@ def safe_relative_path(file_path, base_path):
     base_path = Path(base_path).resolve()
 
     try:
-        # If it is a strict sub-path
         return file_path.relative_to(base_path)
     except ValueError:
-        # Find common prefix
-        common = os.path.commonpath([str(file_path), str(base_path)])
-        common = Path(common)
-        # Use relative path from common prefix to file_path
-        return file_path.relative_to(common)
+        # Walk up from base_path toward root to find common ancestor
+        for ancestor in [base_path] + list(base_path.parents):
+            try:
+                return file_path.relative_to(ancestor)
+            except ValueError:
+                continue
+        return file_path.name
 
-def check_convergence(file: Path) -> bool:
-    text = file.read_text(errors="ignore")
+def check_convergence(text: str) -> bool:
     NSW_match = re.search(r"NSW\s*=\s*(\d+)\s+number of steps for IOM", text)
     NSW = int(NSW_match.group(1)) if NSW_match else 0
     if NSW != 0:
@@ -155,13 +157,12 @@ def NepTrainSetFromVasp(params_dict: Dict[str, Any] = None) -> None:
                 raise ValueError("Invalid input path")
 
         output_path = Path(params["output"]).resolve()
-        writ_file = output_path
         step = params["step"]
 
         # prepare output directory
-        basic_tools.ensure_directory(output_path.parent, True)
-        if writ_file.exists():
-            writ_file.unlink()
+        basic_tools.ensure_directory(output_path, True)
+        if output_path.exists():
+            output_path.unlink()
 
         error_file = output_path.parent / "non_converged_files.txt"
         # find OUTCAR files
@@ -171,19 +172,21 @@ def NepTrainSetFromVasp(params_dict: Dict[str, Any] = None) -> None:
         isol_ener = float(params["shifted_energy"])
         viri_logi = 1 if params["get_viri"] else 0
 
-        converged_files = []
+        converged = []          # (file, lines) — content cached for reuse
         non_converged_files = []
 
-        # ------------------ CHECK CONVERGENCE ------------------
+        # ------------------ CHECK CONVERGENCE (read once, cache content) ------------------
         logger.info("Checking convergence of OUTCARs ...")
         for file in outcar_files:
-            if check_convergence(file):
-                converged_files.append(file)
+            text = file.read_text(errors="ignore")
+            if check_convergence(text):
+                converged.append((file, text.splitlines()))
             else:
                 non_converged_files.append(file)
 
         # ------------------ SUMMARY ------------------
-        logger.info(f"Converged OUTCAR files: {len(converged_files)}")
+        logger.info(f"Total OUTCAR files: {total_outcar}")
+        logger.info(f"Converged OUTCAR files: {len(converged)}")
         logger.info(f"Non-converged OUTCAR files: {len(non_converged_files)}")
         if non_converged_files:
             with open(error_file, "w") as f:
@@ -192,25 +195,29 @@ def NepTrainSetFromVasp(params_dict: Dict[str, Any] = None) -> None:
 
         # ------------------ PROCESS ------------------
         N_count = 1
-        total_converged = len(converged_files)
+        total_converged = len(converged)
 
-        for file in converged_files:
-            lines = file.read_text(errors="ignore").splitlines()
-            configuration = safe_relative_path(file.parent, Path.cwd())
-            start_lines = extract_lines_with_pattern(r"aborting loop because EDIFF is reached", "\n".join(lines))
-            end_lines = extract_lines_with_pattern(r"[^ML] energy  without entropy", "\n".join(lines))
+        # Common parent directory of all converged OUTCARs → clean relative labels
+        converged_paths = [str(f) for f, _ in converged]
+        common_parent = Path(os.path.commonpath(converged_paths))
+
+        for file, lines in converged:
+            configuration = safe_relative_path(file.parent, common_parent)
+            start_lines = extract_lines_with_pattern(r"aborting loop because EDIFF is reached", lines)
+            end_lines = extract_lines_with_pattern(r"[^ML] energy  without entropy", lines)
             ion_numb_arra = parse_ion_numbers(lines)
             ion_symb_arra = parse_ion_symbols(lines)
             syst_numb_atom = parse_total_atoms(lines)
 
             k = 0
-            if step != 0:
-                result_array = list(range(0, len(start_lines) , step))
-                last_element = result_array[-1]
-                if last_element < len(start_lines) - 1:
-                   result_array.append(len(start_lines) - 1)
+            if step > 0 and step <= len(start_lines):
+                result_array = list(range(0, len(start_lines), step))
+            elif step > len(start_lines):
+                result_array = [0, len(start_lines) - 1]
             elif step == 0:
-                result_array = [len(start_lines) -1]
+                result_array = [0]
+            else:
+                result_array = [len(start_lines) - 1]
 
             for i, start_line in enumerate(start_lines):
                 for j in range(k, len(end_lines)):
@@ -223,33 +230,39 @@ def NepTrainSetFromVasp(params_dict: Dict[str, Any] = None) -> None:
 
                     latt = parse_lattice(temp_text)
                     ener = parse_energy(temp_text, syst_numb_atom, isol_ener)
-                    viri = parse_virial(temp_text) if viri_logi else ""
 
                     # write configuration header
-                    with open(writ_file, "a") as wf:
+                    with open(output_path, "a") as wf:
                         wf.write(f"{syst_numb_atom}\n")
-                        wf.write(
-                            f'Config_type={configuration} Weight=1.0 Lattice="{latt}" '
-                            f'Energy={ener:.10f} Virial="{viri}" pbc="T T T" '
-                            f'Properties=species:S:1:pos:R:3:forces:R:3\n'
-                        )
+                        if viri_logi:
+                            viri = parse_virial(temp_text)
+                            wf.write(
+                                f'Config_type={configuration} Weight=1.0 Lattice="{latt}" '
+                                f'Energy={ener:.10f} Virial="{viri}" pbc="T T T" '
+                                f'Properties=species:S:1:pos:R:3:forces:R:3\n'
+                            )
+                        else:
+                            wf.write(
+                                f'Config_type={configuration} Weight=1.0 Lattice="{latt}" '
+                                f'Properties=species:S:1:pos:R:3:forces:R:3 '
+                                f'Energy={ener:.10f} pbc="T T T"\n'
+                            )
 
                     # write atoms and forces
                     symb_list = [sym for sym, num in zip(ion_symb_arra, ion_numb_arra) for _ in range(num)]
                     forces_block = extract_forces(temp_lines, syst_numb_atom)
 
-                    with open(writ_file, "a") as wf:
+                    with open(output_path, "a") as wf:
                         for sym, line in zip(symb_list, forces_block):
                             wf.write(f"{sym} {line}\n")
 
             # progress bar
             progress = int(N_count * 100 / total_converged)
             bar = "#" * (progress // 2) + "." * (50 - progress // 2)
-            logger.info(f"\rProgress: [{bar}] {progress}% ({N_count}/{total_converged})", end="")
+            print(f"\rProgress: [{bar}] {progress}% ({N_count}/{total_converged})", end="", flush=True)
             N_count += 1
 
-        logger.info("\nConversion complete.")
-        logger.info("All done.")
+        print("")
         logger.info("NepTrainSetFromVasp done")
         logger.info(output_utils.SEP)
     except Exception:

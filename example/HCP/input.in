@@ -1,6 +1,6 @@
 # Configuration file
 
-[165019]
+[Run]
 function = Run
 include = 1-66
 
@@ -16,11 +16,11 @@ max_normal_search = 10
 output = SFE/0001_-2110/POSCAR
 
 [2]
-function = SE/StackingFault
+function = AS/StackingFault
 have_vacuum = False
 input_structure = SFE/0001_-2110/POSCAR
 output = SFE/0001_-2110
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 1 0 0
 normal_direction = z
@@ -44,11 +44,11 @@ max_normal_search = 10
 output = SFE/0001_0-110/POSCAR
 
 [4]
-function = SE/StackingFault
+function = AS/StackingFault
 have_vacuum = False
 input_structure = SFE/0001_0-110/POSCAR
 output = SFE/0001_0-110
-select_way = layer
+select_by_layer = True
 num_slip_steps = 40
 slip_direction = 1 1 0
 normal_direction = z
@@ -72,11 +72,11 @@ max_normal_search = 10
 output = SFE/10-10_-2110/POSCAR
 
 [6]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-10_-2110/POSCAR
 output = SFE/10-10_-2110
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 1 0 0
 normal_direction = z
@@ -100,11 +100,11 @@ max_normal_search = 10
 output = SFE/10-10_0001/POSCAR
 
 [8]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-10_0001/POSCAR
 output = SFE/10-10_0001
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 0 1 0
 normal_direction = z
@@ -128,11 +128,11 @@ max_normal_search = 10
 output = SFE/10-11_-2110/POSCAR
 
 [10]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-11_-2110/POSCAR
 output = SFE/10-11_-2110
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 1 0 0
 normal_direction = z
@@ -156,11 +156,11 @@ max_normal_search = 10
 output = SFE/10-11_-2113/POSCAR
 
 [12]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-11_-2113/POSCAR
 output = SFE/10-11_-2113
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 0 1 0
 normal_direction = z
@@ -184,11 +184,11 @@ max_normal_search = 10
 output = SFE/11-22_-2113/POSCAR
 
 [14]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/11-22_-2113/POSCAR
 output = SFE/11-22_-2113
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 0 1 0
 normal_direction = z
@@ -212,11 +212,11 @@ max_normal_search = 10
 output = SFE/10-12_10-11/POSCAR
 
 [16]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-12_10-11/POSCAR
 output = SFE/10-12_10-11
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 0 0.4 0
 normal_direction = z
@@ -241,11 +241,11 @@ max_plane_search = 5
 output = SFE/11-21_11-26/POSCAR
 
 [18]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/11-21_11-26/POSCAR
 output = SFE/11-21_11-26
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = 0 1 0
 normal_direction = z
@@ -269,11 +269,11 @@ max_normal_search = 10
 output = SFE/10-11_10-12/POSCAR
 
 [20]
-function = SE/StackingFault
-have_vacuum = F
+function = AS/StackingFault
+have_vacuum = False
 input_structure = SFE/10-11_10-12/POSCAR
 output = SFE/10-11_10-12
-select_way = layer
+select_by_layer = True
 num_slip_steps = 25
 slip_direction = -1 2 0
 normal_direction = z
@@ -394,7 +394,7 @@ scaling_matrix = 4 4 4
 output = EOS/POSCAR
 
 [34]
-function = SE/Eos
+function = AS/Eos
 input_structure = EOS/POSCAR
 output = EOS
 scales = 0.95 1.05
@@ -407,7 +407,7 @@ scaling_matrix = 4 4 4
 output = Perturbation/POSCAR
 
 [36]
-function = SE/CrystalPerturber
+function = AS/CrystalPerturber
 input_structure = Perturbation/POSCAR
 output = Perturbation
 out_num_structures = 200
@@ -423,7 +423,7 @@ scaling_matrix = 4 4 4
 output = Elasticity/POSCAR
 
 [38]
-function = SE/Elasticity
+function = AS/Elasticity
 input_structure = Elasticity/POSCAR
 output = Elasticity
 scales = -0.035 0.035

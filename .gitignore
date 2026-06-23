@@ -27,6 +27,24 @@ dist/
 # Generated output files
 overlap_results.dat
 plane_search_results.txt
+*.log
+
+# VASP output (generated during calculations)
+OUTCAR*
+INCAR
+KPOINTS
+POTCAR
+vasprun.xml
+CHG*
+WAVECAR
+DOSCAR
+EIGENVAL
+OSZICAR
+REPORT
+XDATCAR
+PCDAT
+PROCAR
+LOCPOT
 
 # OS
 .DS_Store

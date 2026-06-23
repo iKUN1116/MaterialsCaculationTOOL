@@ -2,6 +2,7 @@
 
 A modular Python toolkit for computational materials science — structure
 manipulation, high-throughput DFT input generation, and post-processing.
+Developed primarily to streamline the author's own alloy design workflows.
 
 **Author:** Qiankun Tan (qiankun_tan@outlook.com)  
 **Affiliation:** Institute of Metal Research, Chinese Academy of Sciences
@@ -9,10 +10,11 @@ manipulation, high-throughput DFT input generation, and post-processing.
 ---
 
 > ⚠️ **Disclaimer:** This tool was developed as a personal project while learning
-> computational materials science and crystal structure manipulation. It is
-> provided "as is" — the author makes **no guarantee of correctness** for any
-> generated structure or post-processed result. Users should always verify
-> outputs independently before using them in production calculations.
+> computational materials science and crystal structure manipulation, and to
+> facilitate the author's own alloy design research. It is provided "as is" —
+> the author makes **no guarantee of correctness** for any generated structure
+> or post-processed result. Users should always verify outputs independently
+> before using them in production calculations.
 >
 > Many ideas and workflows in MCT are inspired by or adapted from excellent
 > tools including [Atomsk](https://atomsk.univ-lille.fr/) and
@@ -23,6 +25,9 @@ manipulation, high-throughput DFT input generation, and post-processing.
 > [NumPy](https://numpy.org/), [SciPy](https://scipy.org/),
 > [Matplotlib](https://matplotlib.org/), and [Click](https://click.palletsprojects.com/).
 > Without these libraries, this project would not exist.
+>
+> Development was assisted by [DeepSeek V4 Pro](https://www.deepseek.com/),
+> used for code generation, debugging, and optimization.
 >
 > Bug reports and suggestions are welcome, but this is a side project — fixes
 > and improvements come on a best-effort basis.

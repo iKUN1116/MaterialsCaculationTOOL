@@ -5,6 +5,7 @@
 import importlib
 import os
 
+# Dynamically import all modules from this package
 files = [f[:-3] for f in os.listdir(os.path.dirname(__file__)) if f.endswith('.py') and f != '__init__.py']
 
 for module_name in files:
