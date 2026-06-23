@@ -108,75 +108,12 @@ Surface({"input_structure": "POSCAR", "miller_index": [1, 1, 1], "min_slab_size"
 ```
 MaterialsCalculationTool/
 ├── src/
-│   ├── mct                  # CLI entry point
-│   ├── core/                # Batch engine
-│   │   ├── read_input_file.py   # input.in parser
-│   │   ├── process_tools.py     # Variable expansion, ${} substitution
-│   │   └── run_function.py      # Run section orchestrator
-│   ├── scripts/
-│   │   ├── BF/              # Basic Functions (12 modules)
-│   │   │   ├── AtomDisplacement.py
-│   │   │   ├── ComputeAreaVolume.py
-│   │   │   ├── ConvertCoordinatesForVasp.py
-│   │   │   ├── DealDatFile.py
-│   │   │   ├── DetectOverlap.py
-│   │   │   ├── FormatConvert.py
-│   │   │   ├── GetLowerTriangularStru.py
-│   │   │   ├── IdentifyAtomLayers.py
-│   │   │   ├── NepTrainSetFromVasp.py
-│   │   │   ├── SearchInterfaceMatch.py
-│   │   │   ├── SearchOrthogonalABPlane.py
-│   │   │   └── XyzPoscar.py
-│   │   ├── SE/              # Structure Editor (18 modules)
-│   │   │   ├── Surface.py
-│   │   │   ├── SuperCell.py
-│   │   │   ├── FixAtoms.py
-│   │   │   ├── ApplyStrain.py
-│   │   │   ├── DeformCell.py
-│   │   │   ├── AddVacuumLayer.py
-│   │   │   ├── MoveAtoms.py
-│   │   │   ├── DeleteAtoms.py
-│   │   │   ├── AddSpecifiedAtom.py
-│   │   │   ├── ReplaceSpecifiedAtom.py
-│   │   │   ├── MergeAtoms.py
-│   │   │   ├── SwapAxes.py
-│   │   │   ├── RotateStructure.py
-│   │   │   ├── CutCell.py
-│   │   │   ├── StackingInterface.py
-│   │   │   ├── IsotropicDislocation.py
-│   │   │   └── AnisotropicDislocation.py
-│   │   ├── AS/              # Advanced Structure Models (8 modules)
-│   │   │   ├── StackingFault.py
-│   │   │   ├── Eos.py
-│   │   │   ├── Elasticity.py
-│   │   │   ├── GammaSurface.py
-│   │   │   ├── CrystalPerturber.py
-│   │   │   ├── CrystalInterstitialBuilder.py
-│   │   │   ├── ReplaceRandomAtoms.py
-│   │   │   └── ReplaceEquivalentAtoms.py
-│   │   ├── PP/              # Post Processing (4 modules)
-│   │   │   ├── EosPost.py
-│   │   │   ├── ElasticPost.py
-│   │   │   ├── StackingFaultPost.py
-│   │   │   └── GammaSurfacePost.py
-│   │   └── RUN/             # Run section helper
-│   │       └── Run.py
-│   └── utils/               # Shared utilities
-│       ├── basic_tools.py
-│       ├── composite_tools.py
-│       ├── math_tools.py
-│       ├── structure_io.py
-│       ├── output_utils.py
-│       ├── descriptor_tools.py
-│       ├── isotropic_dislocation_tools.py
-│       └── anisotropic_dislocation_tools.py
-├── example/                 # Usage templates
-│   └── HCP/
-│       ├── input.in
-│       └── POSCAR
+│   ├── mct              # CLI entry point
+│   ├── core/            # Batch engine (input.in parser, orchestrator)
+│   ├── scripts/         # Task library (BF/, SE/, AS/, PP/, RUN/)
+│   └── utils/           # Shared utilities (I/O, math, descriptors)
+├── example/             # Usage templates (BCC, HCP)
 ├── requirements.txt
-├── LICENSE
-├── .gitignore
 └── README.md
 ```
 
